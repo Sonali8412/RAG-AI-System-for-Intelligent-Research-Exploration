@@ -9,6 +9,7 @@ from app.api.routes.collections import router as collections_router
 from app.api.routes.conversations import router as conversations_router
 from app.api.routes.documents import router as documents_router
 from app.api.routes.health import router as health_router
+from app.api.routes.notes import router as notes_router
 from app.api.routes.papers import router as papers_router
 from app.core.config import get_settings
 from app.database.base import Base
@@ -21,6 +22,7 @@ from app.models import (  # noqa: F401 - ensures ORM models register on Base.met
     Document,
     DocumentChunk,
     Message,
+    Note,
     Paper,
     User,
 )
@@ -58,3 +60,4 @@ app.include_router(papers_router)
 app.include_router(chat_router)
 app.include_router(collections_router)
 app.include_router(conversations_router)
+app.include_router(notes_router)
