@@ -1,0 +1,59 @@
+services:
+  - type: web
+    name: raise-backend
+    runtime: python
+    plan: starter
+    rootDir: backend
+    pythonVersion: "3.11.9"
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      - key: AUTH_JWT_SECRET
+        generateValue: true
+      - key: AUTH_PROVIDER
+        value: supabase
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: SUPABASE_JWT_SECRET
+        sync: false
+      - key: SUPABASE_STORAGE_BUCKET
+        value: research-papers
+      - key: STORAGE_PROVIDER
+        value: supabase
+      - key: UPLOAD_DIRECTORY
+        value: /opt/render/project/src/backend/uploads
+      - key: CHROMA_PERSIST_DIRECTORY
+        value: /opt/render/project/src/backend/chroma_db
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: SEMANTIC_SCHOLAR_API_KEY
+        sync: false
+      - key: OPENALEX_API_KEY
+        sync: false
+      - key: ARXIV_API_KEY
+        sync: false
+      - key: CROSSREF_API_KEY
+        sync: false
+      - key: OCR_ENABLED
+        value: "true"
+      - key: OCR_LANGUAGE
+        value: eng
+      - key: OCR_DPI
+        value: "300"
+      - key: OCR_MIN_TEXT_CHARS
+        value: "40"
+    disks:
+      - name: raise-data
+        mountPath: /opt/render/project/src/backend
+        sizeGB: 2

@@ -1,0 +1,59 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 210 40% 98%;
+    --foreground: 222.2 84% 4.9%;
+    --card: 0 0% 100%;
+    --card-foreground: 222.2 84% 4.9%;
+    --muted: 210 40% 96.1%;
+    --muted-foreground: 215.4 16.3% 46.9%;
+    --accent: 258.3 89.5% 66.3%;
+    --accent-foreground: 0 0% 100%;
+    --border: 214.3 31.8% 91.4%;
+    --input: 214.3 31.8% 82.9%;
+    --ring: 217.2 91.2% 59.8%;
+    --radius: 0.75rem;
+
+    --surface: #f8fafc;
+    --surface-container-lowest: #ffffff;
+    --surface-container-low: #f1f5f9;
+    --surface-container: #e2e8f0;
+    --surface-container-high: #cbd5e1;
+    --on-surface: #0f172a;
+    --on-surface-variant: #64748b;
+    --outline: #cbd5e1;
+    --outline-variant: #e2e8f0;
+  }
+
+  .dark {
+    --background: 222 47% 8%;
+    --foreground: 210 40% 98%;
+    --card: 222 47% 11%;
+    --card-foreground: 210 40% 98%;
+    --muted: 217 33% 17%;
+    --muted-foreground: 215 20% 65%;
+    --border: 217 33% 22%;
+    --input: 217 33% 25%;
+
+    --surface: #0b1120;
+    --surface-container-lowest: #0f172a;
+    --surface-container-low: #1e293b;
+    --surface-container: #334155;
+    --surface-container-high: #475569;
+    --on-surface: #f8fafc;
+    --on-surface-variant: #94a3b8;
+    --outline: #334155;
+    --outline-variant: #334155;
+  }
+
+  * {
+    @apply border-outline-variant;
+  }
+
+  body {
+    @apply bg-surface text-on-surface font-body antialiased;
+  }
+}

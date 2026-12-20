@@ -1,0 +1,60 @@
+{
+  "aggregate": {
+    "retrieval_precision": 1.0,
+    "retrieval_recall": 1.0,
+    "context_relevance": 0.36666666666666664,
+    "answer_relevance": 0.40789473684210525,
+    "answer_faithfulness": 0.8869047619047619,
+    "grounded_accuracy": 0.8706293706293706,
+    "citation_validity": 1.0,
+    "citation_correctness": 1.0,
+    "abstention_rate": 0.0,
+    "record_count": 2
+  },
+  "records": [
+    {
+      "question": "What effect did fine-tuning have on extraction error?",
+      "retrieval_precision": 1.0,
+      "retrieval_recall": 1.0,
+      "context_relevance": 0.33333333333333326,
+      "answer_relevance": 0.3157894736842105,
+      "answer_faithfulness": 0.9166666666666666,
+      "grounded_accuracy": 0.8181818181818182,
+      "citation_validity": 1.0,
+      "citation_correctness": 1.0,
+      "abstained": false
+    },
+    {
+      "question": "Which retrieval method had the highest recall?",
+      "retrieval_precision": 1.0,
+      "retrieval_recall": 1.0,
+      "context_relevance": 0.4,
+      "answer_relevance": 0.5,
+      "answer_faithfulness": 0.8571428571428571,
+      "grounded_accuracy": 0.923076923076923,
+      "citation_validity": 1.0,
+      "citation_correctness": 1.0,
+      "abstained": false
+    }
+  ],
+  "targets": {
+    "citation_validity": 0.9,
+    "citation_correctness": 0.9,
+    "answer_faithfulness": 0.85,
+    "grounded_accuracy": 0.85
+  },
+  "target_status": {
+    "citation_validity": true,
+    "citation_correctness": true,
+    "answer_faithfulness": true,
+    "grounded_accuracy": true
+  },
+  "ragas": {
+    "available": false,
+    "reason": "No module named 'datasets'"
+  },
+  "deepeval": {
+    "available": false,
+    "reason": "No module named 'deepeval'"
+  }
+}

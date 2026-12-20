@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Next.js
+frontend/.next/
+frontend/out/
+frontend/build/
+frontend/next-env.d.ts
+
+# Environment variables (keep templates)
+.env
+.env.*
+!.env.example
+
+# Vector DB & local dev storage
+backend/chroma_db/
+backend/uploads/
+*.db
+*.sqlite3
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db
