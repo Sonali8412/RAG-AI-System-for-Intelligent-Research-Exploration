@@ -241,37 +241,6 @@ Notes:
 
 - Use `--fail-on-target` in CI once your curated dataset meets target thresholds.
 
-## Deployment
-
-### Frontend (Vercel)
-- Import the repo in Vercel (frontend project).
-- Set:
-  - `NEXT_PUBLIC_API_BASE_URL`
-  - `NEXT_PUBLIC_SUPABASE_URL` (if using Supabase)
-  - `NEXT_PUBLIC_SUPABASE_ANON_KEY` (if using Supabase)
-
-### Backend (Render)
-- Deploy using `render.yaml`.
-- Configure required secret/env values in the Render dashboard (do not commit secrets).
-- Set `CORS_ORIGINS` to your deployed frontend URL.
-- Render disk is configured for ChromaDB/local upload persistence; prefer Supabase Storage for production file durability.
-
-## Security & Privacy Notes
-
-- Never commit `.env` files or API keys.
-- Uploaded documents are processed in a user-scoped flow; queries and conversations are protected by auth checks.
-- The assistant is designed to answer from retrieved evidence and abstain when support is insufficient.
-- For production, use strong `AUTH_JWT_SECRET`, HTTPS, and managed secrets.
-
-## Project Status
-
-The MVP foundation is implemented locally (discovery, ingestion, RAG chat, summaries, collections, comparison, auth modes, CI/deploy configs). Production readiness depends on configuring real environment credentials (Gemini/Supabase), OCR runtime availability, and deployment environment setup.
-
-## Documentation
-
-- [PRD.md](./PRD.md) — Product requirements and scope
-- [implementation.md](./implementation.md) — Phased implementation roadmap
-- [design-preferences/](./design-preferences/) — UI/UX references and design system notes
 
 ## License
 
