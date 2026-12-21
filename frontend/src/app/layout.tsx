@@ -30,7 +30,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${inter.variable} ${splineSansMono.variable}`}>
-      <body className="min-h-screen bg-background-canvas text-text-slate">
+      <body className="min-h-screen bg-surface text-on-surface">
         <AuthProvider>{children}</AuthProvider>
       </body>
     </html>

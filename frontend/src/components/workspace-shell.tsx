@@ -244,13 +244,13 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
         {/* Main Workspace Column */}
         <div className="flex min-w-0 flex-1 flex-col">
           {/* Sticky Top Navigation Bar (64px / h-16) */}
-          <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-gutter-md border-b border-outline-variant bg-surface-container-lowest px-gutter-lg">
+          <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-gutter-md border-b border-outline-variant/80 bg-surface-container-lowest/85 px-gutter-lg backdrop-blur-md">
             <div className="flex max-w-xl flex-1 items-center gap-gutter-sm">
               <button
                 type="button"
                 onClick={() => setMobileNavOpen(true)}
                 aria-label="Toggle navigation menu"
-                className="inline-flex h-9 w-9 items-center justify-center rounded border border-outline-variant text-on-surface lg:hidden"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-outline-variant bg-surface-container-lowest/70 text-on-surface lg:hidden"
               >
                 <Menu className="h-5 w-5" aria-hidden="true" />
               </button>
@@ -267,7 +267,7 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
                   value={globalQuery}
                   onChange={(e) => setGlobalQuery(e.target.value)}
                   placeholder="Search papers, DOIs, collections, or ask RAISE..."
-                  className="w-full rounded border border-outline-variant bg-surface py-1.5 pl-10 pr-3 text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-royal-blue focus:outline-none focus:ring-2 focus:ring-royal-blue/20"
+                  className="w-full rounded-md border border-outline-variant bg-surface-container-low/70 py-2 pl-10 pr-3 text-body-md text-on-surface placeholder:text-on-surface-variant transition-colors focus:border-royal-blue focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-royal-blue/20"
                 />
               </form>
             </div>
@@ -278,10 +278,10 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
                 type="button"
                 onClick={() => setShowNotifications((prev) => !prev)}
                 aria-label="Notifications"
-                className="relative inline-flex h-9 w-9 items-center justify-center rounded border border-outline-variant bg-surface-container-lowest text-on-surface-variant transition-colors duration-state-change hover:bg-surface-container-low hover:text-on-surface"
+                className="relative inline-flex h-9 w-9 items-center justify-center rounded-md border border-outline-variant bg-surface-container-lowest/70 text-on-surface-variant transition-colors duration-state-change hover:bg-surface-container-low hover:text-on-surface"
               >
                 <Bell className="h-5 w-5" aria-hidden="true" />
-                <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-royal-blue" />
+                <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-royal-blue ring-2 ring-surface-container-lowest" />
               </button>
 
               {showNotifications && (
@@ -325,8 +325,8 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
           </header>
 
           {/* Page Content */}
-          <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col p-gutter-lg">
-            {children}
+          <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col p-gutter-lg md:p-gutter-xl">
+            <div className="flex-1">{children}</div>
           </main>
         </div>
 

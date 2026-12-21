@@ -11,7 +11,6 @@ import {
   Link2,
   Network,
   NotebookPen,
-  Quote,
   ShieldCheck,
   Sparkles,
   Upload,
@@ -23,8 +22,13 @@ import { ThemeToggle } from "@/components/theme-toggle";
 export default function LandingPage() {
   return (
     <div className="flex min-h-screen flex-col bg-surface text-on-surface">
+      <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[32rem] overflow-hidden">
+        <div className="absolute left-[-6rem] top-[-8rem] h-72 w-72 rounded-full bg-royal-blue/15 blur-3xl" />
+        <div className="absolute right-[-4rem] top-8 h-80 w-80 rounded-full bg-soft-violet/15 blur-3xl" />
+        <div className="absolute left-1/2 top-24 h-64 w-64 -translate-x-1/2 rounded-full bg-vibrant-cyan/10 blur-3xl" />
+      </div>
       {/* Top Navigation */}
-      <header className="sticky top-0 z-30 border-b border-outline-variant bg-surface-container-lowest">
+      <header className="sticky top-0 z-30 border-b border-outline-variant/80 bg-surface-container-lowest/85 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-gutter-md px-gutter-lg">
           <Link href="/" className="flex items-center gap-2.5">
             <RaiseLogo className="h-9 w-9 shrink-0 shadow-sm" />
@@ -75,9 +79,10 @@ export default function LandingPage() {
             </Link>
             <Link
               href="/dashboard"
-              className="inline-flex shrink-0 items-center justify-center gap-gutter-sm rounded bg-primary px-3 py-2 font-label text-label-lg text-on-primary shadow-sm transition-colors duration-state-change hover:bg-secondary sm:px-gutter-md"
+              className="inline-flex shrink-0 items-center justify-center gap-gutter-sm rounded-md bg-primary px-3 py-2 font-label text-label-lg text-on-primary shadow-sm transition-all duration-state-change hover:-translate-y-px hover:bg-secondary hover:shadow-md sm:px-gutter-md"
             >
               Start Exploring
+              <ArrowRight className="h-[18px] w-[18px]" aria-hidden="true" />
             </Link>
           </div>
         </div>
@@ -85,33 +90,34 @@ export default function LandingPage() {
 
       <main className="flex-1">
         {/* Hero Section */}
-        <section className="mx-auto max-w-7xl px-gutter-lg py-section">
-          <div className="mx-auto flex max-w-3xl flex-col items-center gap-gutter-lg text-center">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-soft-violet/30 bg-tertiary-container px-3.5 py-1 font-label text-label-md text-on-tertiary-container">
+        <section className="mx-auto max-w-7xl px-gutter-lg py-section md:py-20">
+          <div className="mx-auto flex max-w-4xl flex-col items-center gap-gutter-lg text-center">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-soft-violet/25 bg-tertiary-container/80 px-3.5 py-1 font-label text-label-md text-on-tertiary-container shadow-sm">
               <ShieldCheck className="h-4 w-4" aria-hidden="true" />
               <span>Evidence-Grounded Academic RAG Platform</span>
             </span>
 
             <h1 className="text-balance font-headline text-display-lg-mobile text-on-surface md:text-display-lg">
-              Research Smarter. Discover Deeper. Innovate Faster.
+              Research smarter with
+              <span className="bg-gradient-to-r from-primary via-secondary to-soft-violet bg-clip-text text-transparent"> evidence you can trust.</span>
             </h1>
 
-            <p className="max-w-2xl text-pretty text-body-lg text-on-surface-variant">
-              Your intelligent research companion to discover, understand,
-              compare, and explore academic research papers with AI.
+            <p className="max-w-2xl text-pretty text-body-lg text-on-surface-variant md:text-[17px]">
+              Discover authentic literature, analyze complex PDFs, and get
+              citation-backed insights without losing context.
             </p>
 
             <div className="flex flex-wrap items-center justify-center gap-gutter-md pt-gutter-xs">
               <Link
                 href="/dashboard"
-                className="inline-flex items-center justify-center gap-gutter-sm rounded bg-primary px-gutter-lg py-3 font-label text-label-lg text-on-primary shadow-sm transition-colors duration-state-change hover:bg-secondary"
+                className="inline-flex items-center justify-center gap-gutter-sm rounded-md bg-primary px-gutter-lg py-3 font-label text-label-lg text-on-primary shadow-sm transition-all duration-state-change hover:-translate-y-px hover:bg-secondary hover:shadow-md"
               >
                 <span>Start Exploring</span>
                 <ArrowRight className="h-[18px] w-[18px]" aria-hidden="true" />
               </Link>
               <a
                 href="#features"
-                className="inline-flex items-center justify-center gap-gutter-sm rounded border border-outline bg-surface-container-lowest px-gutter-lg py-3 font-label text-label-lg text-on-surface transition-colors duration-state-change hover:bg-surface-container-low"
+                className="inline-flex items-center justify-center gap-gutter-sm rounded-md border border-outline bg-surface-container-lowest/80 px-gutter-lg py-3 font-label text-label-lg text-on-surface transition-colors duration-state-change hover:bg-surface-container-low"
               >
                 Explore Features
               </a>
@@ -123,9 +129,24 @@ export default function LandingPage() {
               </Link>
             </div>
 
+            <div className="mt-1 flex flex-wrap items-center justify-center gap-2 text-label-md text-on-surface-variant">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-outline-variant bg-surface-container-lowest/70 px-3 py-1">
+                <FileCheck2 className="h-3.5 w-3.5 text-vibrant-emerald" aria-hidden="true" />
+                Page-level citations
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-outline-variant bg-surface-container-lowest/70 px-3 py-1">
+                <Sparkles className="h-3.5 w-3.5 text-soft-violet" aria-hidden="true" />
+                RAG-powered answers
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-outline-variant bg-surface-container-lowest/70 px-3 py-1">
+                <BookOpen className="h-3.5 w-3.5 text-secondary" aria-hidden="true" />
+                Built for research workflows
+              </span>
+            </div>
+
             {/* Key Platform Metrics */}
-            <div className="grid w-full max-w-xl grid-cols-3 gap-gutter-md border-t border-outline-variant pt-gutter-md sm:gap-gutter-xl">
-              <div className="flex flex-col items-center">
+            <div className="grid w-full max-w-2xl grid-cols-1 gap-gutter-sm rounded-xl border border-outline-variant/80 bg-surface-container-lowest/70 p-3 shadow-sm backdrop-blur-sm sm:grid-cols-3 sm:gap-gutter-md">
+              <div className="flex flex-col items-center rounded-md bg-surface-container-low/60 px-3 py-3">
                 <span className="font-headline text-headline-md tabular-nums text-on-surface">
                   250M+
                 </span>
@@ -133,7 +154,7 @@ export default function LandingPage() {
                   Indexed Papers
                 </span>
               </div>
-              <div className="flex flex-col items-center">
+              <div className="flex flex-col items-center rounded-md bg-surface-container-low/60 px-3 py-3">
                 <span className="font-headline text-headline-md tabular-nums text-success">
                   99.2%
                 </span>
@@ -141,7 +162,7 @@ export default function LandingPage() {
                   Page-Cited Accuracy
                 </span>
               </div>
-              <div className="flex flex-col items-center">
+              <div className="flex flex-col items-center rounded-md bg-surface-container-low/60 px-3 py-3">
                 <span className="font-headline text-headline-md tabular-nums text-tertiary">
                   48k+
                 </span>
@@ -151,147 +172,12 @@ export default function LandingPage() {
               </div>
             </div>
           </div>
-
-          {/* Product Dashboard Preview */}
-          <div className="mt-section overflow-hidden rounded-lg border border-outline-variant bg-surface-container-lowest shadow-md">
-            <div className="flex items-center justify-between gap-2 border-b border-outline-variant bg-surface-container-low px-gutter-md py-2.5">
-              <div className="flex items-center gap-2">
-                <span className="h-3 w-3 rounded-full bg-vibrant-rose/80" />
-                <span className="h-3 w-3 rounded-full bg-vibrant-amber/80" />
-                <span className="h-3 w-3 rounded-full bg-vibrant-emerald/80" />
-              </div>
-              <span className="font-mono text-mono-sm text-on-surface">
-                app.raise.research/assistant
-              </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-container px-2.5 py-0.5 text-label-md text-on-emerald-container">
-                <span className="h-1.5 w-1.5 rounded-full bg-vibrant-emerald" />
-                <span>4 Sources Connected</span>
-              </span>
-            </div>
-
-            <div className="grid grid-cols-1 divide-y divide-outline-variant lg:grid-cols-12 lg:divide-x lg:divide-y-0">
-              {/* Left Mini Sidebar */}
-              <div className="flex flex-col gap-gutter-md bg-surface p-gutter-lg lg:col-span-3">
-                <div className="flex items-center justify-between">
-                  <p className="font-label text-label-md uppercase tracking-wider text-on-surface-variant">
-                    Active Context
-                  </p>
-                  <span className="rounded-full bg-cyan-container px-2 py-0.5 font-mono text-mono-sm text-on-cyan-container">
-                    2 Papers
-                  </span>
-                </div>
-                <div className="flex flex-col gap-1 rounded border border-outline-variant bg-surface-container-lowest p-3">
-                  <span className="font-label text-label-md text-on-surface">
-                    Retrieval-Augmented Generation for Knowledge-Intensive NLP
-                  </span>
-                  <span className="font-mono text-mono-sm text-on-surface-variant">
-                    Lewis et al., 2020 · NeurIPS
-                  </span>
-                </div>
-                <div className="flex flex-col gap-1 rounded border border-outline-variant border-l-2 border-l-tertiary bg-surface-container-lowest p-3">
-                  <span className="font-label text-label-md text-on-surface">
-                    Self-RAG: Learning to Retrieve, Generate, and Critique
-                  </span>
-                  <span className="font-mono text-mono-sm text-on-surface-variant">
-                    Asai et al., 2023 · ICLR
-                  </span>
-                </div>
-              </div>
-
-              {/* Center Evidence-Grounded Answer */}
-              <div className="flex flex-col gap-gutter-md p-gutter-lg lg:col-span-5">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 text-label-md font-semibold text-tertiary">
-                    <Sparkles className="h-[18px] w-[18px]" aria-hidden="true" />
-                    <span>Evidence-Grounded Synthesis</span>
-                  </span>
-                  <span className="inline-flex items-center gap-1 rounded bg-tertiary-container px-2 py-0.5 font-label text-label-sm text-on-tertiary-container">
-                    <FileText className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Summary Ready</span>
-                  </span>
-                </div>
-                <p className="text-body-md leading-relaxed text-on-surface">
-                  Unlike standard RAG which retrieves a fixed number of passages
-                  once before generation, Self-RAG introduces adaptive reflection
-                  tokens to decide when retrieval is necessary and critiques its
-                  own output for factual support
-                  <span className="ml-1 inline-flex items-center rounded bg-tertiary-container px-2 py-0.5 font-mono text-mono-sm text-on-tertiary-container">
-                    [Paper 2, Page 3]
-                  </span>
-                  .
-                </p>
-                <div className="flex items-start gap-2.5 rounded border border-outline-variant bg-surface p-3">
-                  <Quote
-                    className="mt-0.5 h-[18px] w-[18px] shrink-0 text-secondary"
-                    aria-hidden="true"
-                  />
-                  <div className="flex flex-col gap-1">
-                    <span className="font-label text-label-md text-on-surface">
-                      Retrieved Evidence · Page 3, Section 2.1
-                    </span>
-                    <span className="text-body-sm text-on-surface-variant">
-                      &ldquo;Reflection tokens allow the LM to adaptively
-                      retrieve passages on-demand and verify whether the
-                      generated segment is fully supported.&rdquo;
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Right Quick Comparison & Notebook Snapshot */}
-              <div className="flex flex-col gap-gutter-md bg-surface p-gutter-lg lg:col-span-4">
-                <p className="font-label text-label-md uppercase tracking-wider text-on-surface-variant">
-                  Comparison &amp; Notebook
-                </p>
-                <div className="flex flex-col gap-2 rounded border border-outline-variant bg-surface-container-lowest p-3">
-                  <div className="flex items-center justify-between border-b border-outline-variant pb-2">
-                    <span className="font-label text-label-md text-on-surface-variant">
-                      Retriever Architecture
-                    </span>
-                    <span className="font-mono text-mono-sm text-secondary">
-                      DPR vs. Contriever
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between border-b border-outline-variant pb-2">
-                    <span className="font-label text-label-md text-on-surface-variant">
-                      Hallucination Control
-                    </span>
-                    <span className="font-label text-label-md text-success">
-                      Self-Critique Tokens
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <span className="font-label text-label-md text-on-surface-variant">
-                      Benchmarks Evaluated
-                    </span>
-                    <span className="font-mono text-mono-sm text-on-surface">
-                      NQ, TriviaQA, PopQA
-                    </span>
-                  </div>
-                </div>
-                <div className="flex items-center justify-between gap-2 rounded border border-vibrant-amber/30 bg-amber-container/50 p-3">
-                  <div className="flex items-center gap-2">
-                    <NotebookPen
-                      className="h-[18px] w-[18px] text-vibrant-amber"
-                      aria-hidden="true"
-                    />
-                    <span className="font-label text-label-md text-on-surface">
-                      Saved to My Notebook
-                    </span>
-                  </div>
-                  <span className="font-mono text-mono-sm text-on-amber-container">
-                    64 words
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
         </section>
 
         {/* Trust and Credibility Section */}
         <section
           id="sources"
-          className="border-y border-outline-variant bg-surface-container-lowest px-gutter-lg py-gutter-xl"
+          className="border-y border-outline-variant/80 bg-surface-container-lowest/80 px-gutter-lg py-gutter-xl backdrop-blur-sm"
         >
           <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-gutter-lg md:flex-row">
             <div className="text-center md:text-left">

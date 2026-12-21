@@ -91,22 +91,27 @@ export default function DashboardPage() {
   return (
     <WorkspaceShell>
       <div className="flex flex-col gap-gutter-xl">
-        <section className="flex flex-col justify-between gap-gutter-md sm:flex-row sm:items-center">
-          <div>
-            <h1 className="font-headline text-headline-lg text-on-surface">
-              Welcome back! Ready to explore something new?
-            </h1>
-            <p className="mt-1 text-body-md text-on-surface-variant">
-              Your research journey starts here.
-            </p>
+        <section className="relative overflow-hidden rounded-xl border border-outline-variant/80 bg-surface-container-lowest/80 p-gutter-lg shadow-sm backdrop-blur-sm">
+          <div className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-soft-violet/10 blur-2xl" />
+          <div className="pointer-events-none absolute -bottom-8 left-10 h-24 w-24 rounded-full bg-royal-blue/10 blur-2xl" />
+          <div className="relative flex flex-col justify-between gap-gutter-md sm:flex-row sm:items-center">
+            <div>
+              <p className="font-label text-label-md uppercase tracking-wider text-secondary">Research Workspace</p>
+              <h1 className="mt-1 font-headline text-headline-lg text-on-surface">
+                Welcome back! Ready to explore something new?
+              </h1>
+              <p className="mt-1 max-w-2xl text-body-md text-on-surface-variant">
+                Pick up where you left off, review your saved evidence, and keep your research moving.
+              </p>
+            </div>
+            <Link
+              href="/assistant"
+              className="inline-flex w-fit items-center justify-center gap-gutter-sm rounded-md bg-primary px-gutter-md py-2.5 font-label text-label-lg text-on-primary shadow-sm transition-all duration-state-change hover:-translate-y-px hover:bg-secondary hover:shadow-md"
+            >
+              <Sparkles className="h-[18px] w-[18px]" aria-hidden="true" />
+              <span>New Research Session</span>
+            </Link>
           </div>
-          <Link
-            href="/assistant"
-            className="inline-flex w-fit items-center justify-center gap-gutter-sm rounded bg-primary px-gutter-md py-2.5 font-label text-label-lg text-on-primary shadow-sm transition-colors duration-state-change hover:bg-secondary"
-          >
-            <Sparkles className="h-[18px] w-[18px]" aria-hidden="true" />
-            <span>New Research Session</span>
-          </Link>
         </section>
 
         {loadError && (

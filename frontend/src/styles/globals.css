@@ -17,13 +17,13 @@
     --ring: 217.2 91.2% 59.8%;
     --radius: 0.75rem;
 
-    --surface: #f8fafc;
+    --surface: #f6f8fc;
     --surface-container-lowest: #ffffff;
     --surface-container-low: #f1f5f9;
-    --surface-container: #e2e8f0;
-    --surface-container-high: #cbd5e1;
+    --surface-container: #e8eef6;
+    --surface-container-high: #dbe5f0;
     --on-surface: #0f172a;
-    --on-surface-variant: #64748b;
+    --on-surface-variant: #5b6b80;
     --outline: #cbd5e1;
     --outline-variant: #e2e8f0;
   }
@@ -38,22 +38,58 @@
     --border: 217 33% 22%;
     --input: 217 33% 25%;
 
-    --surface: #0b1120;
-    --surface-container-lowest: #0f172a;
-    --surface-container-low: #1e293b;
-    --surface-container: #334155;
-    --surface-container-high: #475569;
-    --on-surface: #f8fafc;
-    --on-surface-variant: #94a3b8;
-    --outline: #334155;
-    --outline-variant: #334155;
+    --surface: #0a1020;
+    --surface-container-lowest: #101a2e;
+    --surface-container-low: #16233a;
+    --surface-container: #22314d;
+    --surface-container-high: #334766;
+    --on-surface: #f1f5f9;
+    --on-surface-variant: #9fb0c7;
+    --outline: #2a3a55;
+    --outline-variant: #22314a;
   }
 
   * {
     @apply border-outline-variant;
   }
 
+  html {
+    scroll-behavior: smooth;
+  }
+
   body {
     @apply bg-surface text-on-surface font-body antialiased;
+    background-image:
+      radial-gradient(1200px 500px at 10% -10%, rgba(59, 130, 246, 0.10), transparent 60%),
+      radial-gradient(900px 420px at 90% 0%, rgba(139, 92, 246, 0.10), transparent 55%);
+    background-attachment: fixed;
+  }
+
+  .dark body {
+    background-image:
+      radial-gradient(1000px 420px at 10% -10%, rgba(59, 130, 246, 0.16), transparent 60%),
+      radial-gradient(800px 380px at 90% 0%, rgba(139, 92, 246, 0.14), transparent 55%);
+  }
+
+  ::selection {
+    background: rgba(59, 130, 246, 0.22);
+    color: inherit;
+  }
+
+  :focus-visible {
+    outline: 2px solid rgba(59, 130, 246, 0.7);
+    outline-offset: 2px;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+  .surface-glass {
+    background-color: color-mix(in srgb, var(--surface-container-lowest) 88%, transparent);
+  }
+  .surface-glass-soft {
+    background-color: color-mix(in srgb, var(--surface-container-lowest) 72%, transparent);
   }
 }

@@ -161,14 +161,19 @@ function AuthPageContent() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-surface p-4 text-on-surface sm:p-8">
-      <main className="w-full max-w-md rounded-lg border border-outline-variant bg-surface-container-lowest p-gutter-lg shadow-sm sm:p-gutter-xl">
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-surface p-4 text-on-surface sm:p-8">
+      <div className="pointer-events-none absolute inset-0 -z-10">
+        <div className="absolute left-[-6rem] top-[-4rem] h-72 w-72 rounded-full bg-royal-blue/15 blur-3xl" />
+        <div className="absolute right-[-4rem] bottom-[-4rem] h-72 w-72 rounded-full bg-soft-violet/15 blur-3xl" />
+      </div>
+      <main className="w-full max-w-md rounded-xl border border-outline-variant/80 bg-surface-container-lowest/90 p-gutter-lg shadow-lg backdrop-blur-sm sm:p-gutter-xl">
         <div className="mb-6 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2">
             <RaiseLogo />
-            <span className="font-headline text-title-md text-on-surface">
-              RAISE
-            </span>
+            <div className="flex flex-col">
+              <span className="font-headline text-title-md text-on-surface">RAISE</span>
+              <span className="text-label-sm text-on-surface-variant">Evidence-First Discovery.</span>
+            </div>
           </Link>
           <ThemeToggle />
         </div>
