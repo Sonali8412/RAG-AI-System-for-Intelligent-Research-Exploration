@@ -192,7 +192,7 @@ The project uses environment variables for both services. Start from the example
 
 Base backend routes are mounted under `/api` (and selected top-level endpoints):
 
-- `GET /api/health` — service health
+- `GET /api/health` —  service health
 - `/api/auth/*` — register/login/profile (local JWT or Supabase-backed mode)
 - `/api/papers/*` — search, DOI verify, paper details, save/unsave, compare
 - `/api/documents/*` — upload/list/status/delete/summarize documents
