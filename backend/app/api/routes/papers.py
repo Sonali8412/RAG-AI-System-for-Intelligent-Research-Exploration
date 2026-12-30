@@ -23,18 +23,16 @@ from app.schemas.paper import (
     NormalizedPaperCandidate,
     PaperOut,
     PaperSearchResponse,
+    SourceCatalogResponse,
     SourceKey,
 )
-from app.services.paper_search_service import search_academic_papers
+from app.services.paper_search_service import (
+    available_source_keys,
+    get_source_catalog,
+    search_academic_papers,
+)
 
 router = APIRouter(prefix="/api/papers", tags=["Papers"])
-
-DEFAULT_SOURCES: list[SourceKey] = [
-    "semantic_scholar",
-    "openalex",
-    "arxiv",
-    "crossref",
-]
 
 
 def _get_or_create_saved_collection(
@@ -57,12 +55,18 @@ def _get_or_create_saved_collection(
     return collection
 
 
+@router.get("/sources", response_model=SourceCatalogResponse)
+def list_academic_sources() -> SourceCatalogResponse:
+    """List all supported academic discovery sources and their availability."""
+    return get_source_catalog()
+
+
 @router.get("/search", response_model=PaperSearchResponse)
 async def search_papers(
     q: str = Query(..., min_length=2, max_length=300),
     sources: str | None = Query(
         default=None,
-        description="Comma-separated source keys: semantic_scholar,openalex,arxiv,crossref",
+        description="Comma-separated source keys from /api/papers/sources",
     ),
     year_from: int | None = Query(default=None, ge=1900, le=2100),
     year_to: int | None = Query(default=None, ge=1900, le=2100),
@@ -75,12 +79,13 @@ async def search_papers(
     db: Session = Depends(get_db),
 ) -> PaperSearchResponse:
     """Search integrated academic databases and return normalized, deduplicated papers."""
-    selected_sources: list[SourceKey] = list(DEFAULT_SOURCES)
+    enabled_sources = available_source_keys()
+    selected_sources: list[SourceKey] = list(enabled_sources)
     if sources:
         parsed = [
             s.strip().lower()
             for s in sources.split(",")
-            if s.strip().lower() in DEFAULT_SOURCES
+            if s.strip().lower() in enabled_sources
         ]
         if not parsed:
             raise HTTPException(

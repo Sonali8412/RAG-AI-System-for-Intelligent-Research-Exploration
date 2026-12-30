@@ -1,20 +1,31 @@
 import asyncio
 from dataclasses import dataclass
+import math
 import re
 import time
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core.config import get_settings
 from app.integrations.arxiv import search_arxiv
+from app.integrations.core import search_core
 from app.integrations.crossref import search_crossref
+from app.integrations.datacite import search_datacite
+from app.integrations.doaj import search_doaj
+from app.integrations.europe_pmc import search_europe_pmc
+from app.integrations.openaire import search_openaire
 from app.integrations.openalex import search_openalex
+from app.integrations.plos import search_plos
+from app.integrations.pubmed import search_pubmed
 from app.integrations.semantic_scholar import normalize_doi, search_semantic_scholar
 from app.models.paper import Paper
 from app.schemas.paper import (
     NormalizedPaperCandidate,
     PaperOut,
     PaperSearchResponse,
+    SourceCatalogItem,
+    SourceCatalogResponse,
     SourceKey,
     SourceSearchStatus,
 )
@@ -27,7 +38,61 @@ _SOURCE_RUNNERS = {
     "openalex": ("OpenAlex", search_openalex),
     "arxiv": ("arXiv", search_arxiv),
     "crossref": ("Crossref", search_crossref),
+    "pubmed": ("PubMed", search_pubmed),
+    "europe_pmc": ("Europe PMC", search_europe_pmc),
+    "doaj": ("DOAJ", search_doaj),
+    "openaire": ("OpenAIRE", search_openaire),
+    "plos": ("PLOS", search_plos),
+    "datacite": ("DataCite", search_datacite),
+    "core": ("CORE", search_core),
 }
+
+SOURCE_CATALOG: dict[str, str] = {
+    "semantic_scholar": "AI and multidisciplinary literature with citation graphs",
+    "openalex": "250M+ scholarly works across all disciplines",
+    "arxiv": "Physics, mathematics, computer science, and quantitative preprints",
+    "crossref": "Publisher DOI metadata and citation counts",
+    "pubmed": "Biomedical and life sciences literature (NCBI)",
+    "europe_pmc": "PubMed, PMC full text, preprints, and life sciences",
+    "doaj": "Peer-reviewed open-access journals",
+    "openaire": "European research repositories and open publications",
+    "plos": "PLOS open-access journal articles",
+    "datacite": "Registered research outputs and DOI metadata",
+    "core": "Open-access research aggregator (requires CORE_API_KEY)",
+}
+
+DEFAULT_SOURCES: tuple[SourceKey, ...] = tuple(SOURCE_CATALOG.keys())
+
+
+def _source_enabled(key: str) -> bool:
+    if key == "core":
+        return bool(get_settings().core_api_key)
+    return True
+
+
+def get_source_catalog() -> SourceCatalogResponse:
+    """Return metadata for all supported academic discovery sources."""
+    return SourceCatalogResponse(
+        sources=[
+            SourceCatalogItem(
+                key=key,  # type: ignore[arg-type]
+                name=_SOURCE_RUNNERS[key][0],
+                description=SOURCE_CATALOG[key],
+                enabled=_source_enabled(key),
+            )
+            for key in DEFAULT_SOURCES
+            if key in _SOURCE_RUNNERS
+        ]
+    )
+
+
+def available_source_keys() -> list[SourceKey]:
+    """Return the keys of enabled academic sources."""
+    return [
+        key  # type: ignore[misc]
+        for key in DEFAULT_SOURCES
+        if key in _SOURCE_RUNNERS and _source_enabled(key)
+    ]
 
 
 @dataclass
@@ -47,6 +112,24 @@ def clear_search_cache() -> None:
 
 def _normalize_title_key(title: str) -> str:
     return _TITLE_CLEAN_RE.sub("", title.lower())
+
+
+def _relevance_score(paper: NormalizedPaperCandidate, query: str) -> float:
+    terms = [term for term in _TITLE_CLEAN_RE.split(query.lower()) if len(term) > 2]
+    title = paper.title.lower()
+    abstract = (paper.abstract or "").lower()
+    context = f"{paper.venue or ''} {paper.domain or ''}".lower()
+    score = sum(
+        (6.0 if term in title else 0.0)
+        + (2.0 if term in abstract else 0.0)
+        + (1.0 if term in context else 0.0)
+        for term in terms
+    )
+    if paper.citation_count:
+        score += min(3.0, math.log1p(paper.citation_count) / 3.0)
+    if paper.publication_year:
+        score += max(0.0, (paper.publication_year - 2018) * 0.15)
+    return score
 
 
 def _merge_candidate(
@@ -229,16 +312,17 @@ async def search_academic_papers(
         source_statuses = cached_entry.source_statuses
         from_cache = True
     else:
+        active_sources = [src for src in ordered_sources if src in _SOURCE_RUNNERS]
         tasks = [
             _SOURCE_RUNNERS[src][1](cleaned_query, limit=per_source_limit)
-            for src in ordered_sources
+            for src in active_sources
         ]
         raw_results = await asyncio.gather(*tasks, return_exceptions=True)
 
         combined: list[NormalizedPaperCandidate] = []
         source_statuses = []
 
-        for src, outcome in zip(ordered_sources, raw_results, strict=True):
+        for src, outcome in zip(active_sources, raw_results, strict=True):
             display_name = _SOURCE_RUNNERS[src][0]
             if isinstance(outcome, Exception):
                 source_statuses.append(
@@ -296,6 +380,15 @@ async def search_academic_papers(
         filtered.sort(key=lambda p: p.publication_year or 0, reverse=True)
     elif sort == "cited":
         filtered.sort(key=lambda p: p.citation_count or 0, reverse=True)
+    else:
+        filtered.sort(
+            key=lambda p: (
+                _relevance_score(p, cleaned_query),
+                p.citation_count or 0,
+                p.publication_year or 0,
+            ),
+            reverse=True,
+        )
 
     persisted_papers = _upsert_papers(db, filtered)
 

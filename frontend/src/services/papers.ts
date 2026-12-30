@@ -2,6 +2,7 @@ import { apiFetch } from "@/services/api-client";
 import type {
   PaperApiRecord,
   PaperSearchResponse,
+  SourceCatalogResponse,
   SourceKey,
 } from "@/types/research";
 
@@ -15,6 +16,16 @@ export interface SearchPapersParams {
   openAccessOnly?: boolean;
   sort?: "relevance" | "newest" | "cited";
   limit?: number;
+}
+
+export function fetchSourceCatalog(
+  signal?: AbortSignal
+): Promise<SourceCatalogResponse> {
+  return apiFetch<SourceCatalogResponse>("/api/papers/sources", {
+    method: "GET",
+    signal,
+    cache: "no-store",
+  });
 }
 
 export function searchAcademicPapers(

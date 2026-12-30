@@ -4,7 +4,19 @@ import uuid
 from pydantic import BaseModel, Field
 
 
-SourceKey = Literal["semantic_scholar", "openalex", "arxiv", "crossref"]
+SourceKey = Literal[
+    "semantic_scholar",
+    "openalex",
+    "arxiv",
+    "crossref",
+    "pubmed",
+    "europe_pmc",
+    "doaj",
+    "openaire",
+    "plos",
+    "datacite",
+    "core",
+]
 
 
 class NormalizedPaperCandidate(BaseModel):
@@ -49,3 +61,18 @@ class PaperSearchResponse(BaseModel):
     cached: bool = False
     source_statuses: list[SourceSearchStatus] = Field(default_factory=list)
     papers: list[PaperOut] = Field(default_factory=list)
+
+
+class SourceCatalogItem(BaseModel):
+    """Metadata describing a federated academic source."""
+
+    key: SourceKey
+    name: str
+    description: str
+    enabled: bool = True
+
+
+class SourceCatalogResponse(BaseModel):
+    """Catalog of available academic discovery sources."""
+
+    sources: list[SourceCatalogItem] = Field(default_factory=list)

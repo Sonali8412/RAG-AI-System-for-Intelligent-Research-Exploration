@@ -361,8 +361,9 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
                 <div className="flex flex-col gap-3 text-body-sm text-on-surface-variant">
                   <p>
                     RAISE grounds every AI explanation in indexed academic PDFs
-                    and metadata from Semantic Scholar, OpenAlex, arXiv, and
-                    Crossref.
+                    and federated metadata from 10 scholarly APIs including
+                    Semantic Scholar, OpenAlex, arXiv, Crossref, PubMed, Europe
+                    PMC, DOAJ, OpenAIRE, PLOS, and DataCite.
                   </p>
                   <p>
                     Click any citation chip (e.g.,{" "}

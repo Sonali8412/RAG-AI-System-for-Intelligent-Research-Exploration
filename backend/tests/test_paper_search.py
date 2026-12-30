@@ -186,3 +186,198 @@ def test_search_dedup_partial_failure_caching_and_detail_lookup(
     )
     assert detail.status_code == 200
     assert detail.json()["title"] == paper["title"]
+
+
+def test_source_catalog_lists_federated_indexes(
+    auth_client: tuple[TestClient, str],
+) -> None:
+    """Catalog exposes all enabled scholarly APIs to clients."""
+    client, _ = auth_client
+    res = client.get("/api/papers/sources")
+    assert res.status_code == 200
+    keys = {item["key"] for item in res.json()["sources"]}
+    assert {
+        "semantic_scholar",
+        "openalex",
+        "arxiv",
+        "crossref",
+        "pubmed",
+        "europe_pmc",
+        "doaj",
+        "openaire",
+        "plos",
+        "datacite",
+    }.issubset(keys)
+
+
+def test_new_academic_integration_parsers(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """PubMed XML and JSONbased academic APIs normalize into consistent candidates."""
+    import asyncio
+
+    from app.integrations import datacite, doaj, europe_pmc, openaire, plos, pubmed
+
+    sample_xml = """<?xml version="1.0"?>
+    <PubmedArticleSet><PubmedArticle>
+      <MedlineCitation>
+        <PMID Version="1">12345678</PMID>
+        <Article>
+          <Journal><Title>PLOS One</Title><JournalIssue><PubDate><Year>2024</Year></PubDate></JournalIssue></Journal>
+          <ArticleTitle>Grounded biomedical retrieval</ArticleTitle>
+          <Abstract><AbstractText Label="BACKGROUND">Evidence retrieval improves accuracy.</AbstractText></Abstract>
+          <AuthorList><Author><ForeName>Ada</ForeName><LastName>Lovelace</LastName></Author></AuthorList>
+          <ELocationID EIdType="doi">10.1371/journal.pone.0123456</ELocationID>
+        </Article>
+        <PubmedData><ArticleIdList><ArticleId IdType="pmc">PMC1234567</ArticleId></ArticleIdList></PubmedData>
+      </MedlineCitation>
+    </PubmedArticle></PubmedArticleSet>"""
+    parsed = pubmed.parse_pubmed_xml(sample_xml)
+    assert len(parsed) == 1
+    assert parsed[0].source == "PubMed"
+    assert parsed[0].doi == "10.1371/journal.pone.0123456"
+    assert parsed[0].publication_year == 2024
+    assert parsed[0].authors == ["Ada Lovelace"]
+    assert parsed[0].access_status == "open_access"
+    assert "Evidence retrieval improves accuracy." in (parsed[0].abstract or "")
+
+    def fake_json(payload: dict):
+        async def _inner(*args, **kwargs):
+            return payload
+        return _inner
+
+    monkeypatch.setattr(
+        europe_pmc,
+        "fetch_academic_json",
+        fake_json(
+            {
+                "resultList": {
+                    "result": [
+                        {
+                            "title": "Open Access Evidence Synthesis",
+                            "authorString": "Grace Hopper, Alan Turing",
+                            "pubYear": "2022",
+                            "doi": "10.1000/epmc.1",
+                            "abstractText": "<p>Synthesis of evidence.</p>",
+                            "isOpenAccess": "Y",
+                            "citedByCount": "12",
+                            "journalInfo": {"journal": {"title": "Nature"}},
+                        }
+                    ]
+                }
+            }
+        ),
+    )
+    epmc = asyncio.run(europe_pmc.search_europe_pmc("evidence"))
+    assert epmc[0].source == "Europe PMC"
+    assert epmc[0].citation_count == 12
+    assert epmc[0].abstract == "Synthesis of evidence."
+    assert epmc[0].access_status == "open_access"
+
+    monkeypatch.setattr(
+        doaj,
+        "fetch_academic_json",
+        fake_json(
+            {
+                "results": [
+                    {
+                        "bibjson": {
+                            "title": "Open Journal Study",
+                            "year": "2021",
+                            "identifier": [{"type": "doi", "id": "10.1000/doaj.1"}],
+                            "author": [{"name": "Katherine Johnson"}],
+                            "abstract": "Open results.",
+                            "journal": {"title": "Journal of Open Science"},
+                            "link": [{"type": "fulltext", "url": "https://example.org/paper.pdf"}],
+                        }
+                    }
+                ]
+            }
+        ),
+    )
+    doaj_res = asyncio.run(doaj.search_doaj("open science"))
+    assert doaj_res[0].source == "DOAJ"
+    assert doaj_res[0].pdf_url == "https://example.org/paper.pdf"
+    assert doaj_res[0].access_status == "open_access"
+
+    monkeypatch.setattr(
+        openaire,
+        "fetch_academic_json",
+        fake_json(
+            {
+                "response": {
+                    "results": {
+                        "result": [
+                            {
+                                "metadata": {
+                                    "oaf:entity": {
+                                        "oaf:result": {
+                                            "title": {"$": "European Research Output"},
+                                            "creator": [{"$": "Doe, Jane"}],
+                                            "dateofacceptance": {"$": "2023-05-01"},
+                                            "bestaccessright": {"@classid": "OPEN"},
+                                            "fulltext": {"$": "https://example.org/eu.pdf"},
+                                        }
+                                    }
+                                }
+                            }
+                        ]
+                    }
+                }
+            }
+        ),
+    )
+    oaire = asyncio.run(openaire.search_openaire("europe"))
+    assert oaire[0].source == "OpenAIRE"
+    assert oaire[0].publication_year == 2023
+    assert oaire[0].authors == ["Doe, Jane"]
+
+    monkeypatch.setattr(
+        plos,
+        "fetch_academic_json",
+        fake_json(
+            {
+                "response": {
+                    "docs": [
+                        {
+                            "title": ["PLOS Research Note"],
+                            "doi": ["10.1371/journal.pone.0000001"],
+                            "author": ["Margaret Hamilton"],
+                            "publication_date": "2020-01-01T00:00:00Z",
+                            "journal": "PLOS ONE",
+                            "abstract": ["<p>Clear findings.</p>"],
+                        }
+                    ]
+                }
+            }
+        ),
+    )
+    plos_res = asyncio.run(plos.search_plos("research"))
+    assert plos_res[0].source == "PLOS"
+    assert plos_res[0].abstract == "Clear findings."
+    assert plos_res[0].publication_year == 2020
+
+    monkeypatch.setattr(
+        datacite,
+        "fetch_academic_json",
+        fake_json(
+            {
+                "data": [
+                    {
+                        "attributes": {
+                            "doi": "10.5281/zenodo.1",
+                            "titles": [{"title": "Registered Dataset Paper"}],
+                            "creators": [{"name": "Test, Author"}],
+                            "publicationYear": 2019,
+                            "publisher": "Zenodo",
+                            "url": "https://doi.org/10.5281/zenodo.1",
+                        }
+                    }
+                ]
+            }
+        ),
+    )
+    dc = asyncio.run(datacite.search_datacite("dataset"))
+    assert dc[0].source == "DataCite"
+    assert dc[0].doi == "10.5281/zenodo.1"
+    assert dc[0].publication_year == 2019

@@ -3,9 +3,38 @@ export type AcademicSource =
   | "OpenAlex"
   | "arXiv"
   | "Crossref"
+  | "PubMed"
+  | "Europe PMC"
+  | "DOAJ"
+  | "OpenAIRE"
+  | "PLOS"
+  | "DataCite"
+  | "CORE"
   | "Uploaded PDF";
 
-export type SourceKey = "semantic_scholar" | "openalex" | "arxiv" | "crossref";
+export type SourceKey =
+  | "semantic_scholar"
+  | "openalex"
+  | "arxiv"
+  | "crossref"
+  | "pubmed"
+  | "europe_pmc"
+  | "doaj"
+  | "openaire"
+  | "plos"
+  | "datacite"
+  | "core";
+
+export interface SourceCatalogItem {
+  key: SourceKey;
+  name: string;
+  description: string;
+  enabled: boolean;
+}
+
+export interface SourceCatalogResponse {
+  sources: SourceCatalogItem[];
+}
 
 export interface PaperApiRecord {
   paper_id: string;

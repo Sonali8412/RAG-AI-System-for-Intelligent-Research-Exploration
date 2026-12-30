@@ -17,33 +17,44 @@ import {
 import { WorkspaceShell } from "@/components/workspace-shell";
 import { useAuth } from "@/context/auth-context";
 import { listSavedPapers, savePaper, unsavePaper } from "@/services/chat";
-import { searchAcademicPapers } from "@/services/papers";
+import { fetchSourceCatalog, searchAcademicPapers } from "@/services/papers";
 import type {
   PaperApiRecord,
+  SourceCatalogItem,
   SourceKey,
   SourceSearchStatus,
 } from "@/types/research";
 
-const SOURCE_OPTIONS: { key: SourceKey; label: string }[] = [
-  { key: "semantic_scholar", label: "Semantic Scholar" },
-  { key: "openalex", label: "OpenAlex" },
-  { key: "arxiv", label: "arXiv" },
-  { key: "crossref", label: "Crossref" },
+const FALLBACK_SOURCES: SourceCatalogItem[] = [
+  { key: "semantic_scholar", name: "Semantic Scholar", description: "AI and multidisciplinary literature", enabled: true },
+  { key: "openalex", name: "OpenAlex", description: "Global scholarly works", enabled: true },
+  { key: "arxiv", name: "arXiv", description: "Quantitative preprints", enabled: true },
+  { key: "crossref", name: "Crossref", description: "Publisher DOI metadata", enabled: true },
+  { key: "pubmed", name: "PubMed", description: "Biomedical literature", enabled: true },
+  { key: "europe_pmc", name: "Europe PMC", description: "Life sciences full text", enabled: true },
+  { key: "doaj", name: "DOAJ", description: "Open-access journals", enabled: true },
+  { key: "openaire", name: "OpenAIRE", description: "European repositories", enabled: true },
+  { key: "plos", name: "PLOS", description: "PLOS open-access journals", enabled: true },
+  { key: "datacite", name: "DataCite", description: "Registered research outputs", enabled: true },
 ];
 
-const ALL_SOURCE_KEYS: SourceKey[] = SOURCE_OPTIONS.map((s) => s.key);
+const ALL_SOURCE_KEYS: SourceKey[] = FALLBACK_SOURCES.map((s) => s.key);
+
+const SOURCE_BADGE_CLASSES: Record<string, string> = {
+  arXiv: "bg-cyan-container text-on-cyan-container",
+  "Semantic Scholar": "bg-secondary-container text-on-secondary-container",
+  OpenAlex: "bg-emerald-container text-on-emerald-container",
+  PubMed: "bg-rose-container text-on-rose-container",
+  "Europe PMC": "bg-tertiary-container text-on-tertiary-container",
+  DOAJ: "bg-amber-container text-on-amber-container",
+  OpenAIRE: "bg-success-container text-on-success-container",
+  PLOS: "bg-cyan-container text-on-cyan-container",
+  DataCite: "bg-primary-container text-on-primary-container",
+  CORE: "bg-secondary-container text-on-secondary-container",
+};
 
 function getSourceBadgeClass(source: string): string {
-  switch (source) {
-    case "arXiv":
-      return "bg-cyan-container text-on-cyan-container";
-    case "Semantic Scholar":
-      return "bg-secondary-container text-on-secondary-container";
-    case "OpenAlex":
-      return "bg-emerald-container text-on-emerald-container";
-    default:
-      return "bg-primary-container text-on-primary-container";
-  }
+  return SOURCE_BADGE_CLASSES[source] ?? "bg-primary-container text-on-primary-container";
 }
 
 function DiscoverContent() {
@@ -64,6 +75,8 @@ function DiscoverContent() {
     "relevance"
   );
 
+  const [sourceCatalog, setSourceCatalog] =
+    useState<SourceCatalogItem[]>(FALLBACK_SOURCES);
   const [papers, setPapers] = useState<PaperApiRecord[]>([]);
   const [sourceStatuses, setSourceStatuses] = useState<SourceSearchStatus[]>(
     []
@@ -72,6 +85,20 @@ function DiscoverContent() {
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [savedIds, setSavedIds] = useState<string[]>([]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchSourceCatalog(controller.signal)
+      .then((catalog) => {
+        if (controller.signal.aborted) return;
+        const enabled = catalog.sources.filter((s) => s.enabled);
+        if (enabled.length > 0) {
+          setSourceCatalog(enabled);
+        }
+      })
+      .catch(() => undefined);
+    return () => controller.abort();
+  }, []);
 
   useEffect(() => {
     if (!token) {
@@ -188,7 +215,7 @@ function DiscoverContent() {
   };
 
   const resetFilters = () => {
-    setSelectedSources(ALL_SOURCE_KEYS);
+    setSelectedSources(sourceCatalog.map((s) => s.key));
     setYearRange("all");
     setDomain("All Domains");
     setAuthorFilter("");
@@ -205,8 +232,9 @@ function DiscoverContent() {
             Discover Research
           </h1>
           <p className="mt-1 text-body-md text-on-surface-variant">
-            Query peer-reviewed literature and preprints across four academic
-            indexes.
+            Federated search across {sourceCatalog.length} scholarly indexes —
+            DOI-aware deduplication, relevance ranking, and source-level
+            provenance on every paper.
           </p>
         </div>
 
@@ -295,23 +323,42 @@ function DiscoverContent() {
 
           {/* Source Filters */}
           <div className="flex flex-col gap-2">
-            <span className="font-label text-label-md text-on-surface">
-              Sources
-            </span>
-            {SOURCE_OPTIONS.map((src) => (
-              <label
-                key={src.key}
-                className="flex cursor-pointer items-center gap-2 text-body-sm text-on-surface"
+            <div className="flex items-center justify-between">
+              <span className="font-label text-label-md text-on-surface">
+                Sources ({selectedSources.length}/{sourceCatalog.length})
+              </span>
+              <button
+                type="button"
+                onClick={() =>
+                  setSelectedSources(sourceCatalog.map((s) => s.key))
+                }
+                className="font-label text-label-md text-secondary hover:underline"
               >
-                <input
-                  type="checkbox"
-                  checked={selectedSources.includes(src.key)}
-                  onChange={() => toggleSource(src.key)}
-                  className="rounded border-outline text-primary focus:ring-royal-blue"
-                />
-                <span>{src.label}</span>
-              </label>
-            ))}
+                Select all
+              </button>
+            </div>
+            <div className="flex max-h-72 flex-col gap-2 overflow-y-auto pr-1">
+              {sourceCatalog.map((src) => (
+                <label
+                  key={src.key}
+                  title={src.description}
+                  className="flex cursor-pointer items-start gap-2 text-body-sm text-on-surface"
+                >
+                  <input
+                    type="checkbox"
+                    checked={selectedSources.includes(src.key)}
+                    onChange={() => toggleSource(src.key)}
+                    className="mt-0.5 rounded border-outline text-primary focus:ring-royal-blue"
+                  />
+                  <span className="flex flex-col leading-tight">
+                    <span>{src.name}</span>
+                    <span className="text-label-sm text-on-surface-variant">
+                      {src.description}
+                    </span>
+                  </span>
+                </label>
+              ))}
+            </div>
           </div>
 
           {/* Publication Year */}

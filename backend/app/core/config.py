@@ -47,10 +47,18 @@ class Settings(BaseSettings):
     semantic_scholar_base_url: str = "https://api.semanticscholar.org/graph/v1"
     openalex_api_base_url: str = "https://api.openalex.org"
     openalex_email: str = ""
-    arxiv_api_base_url: str = "http://export.arxiv.org/api/query"
+    arxiv_api_base_url: str = "https://export.arxiv.org/api/query"
     crossref_api_base_url: str = "https://api.crossref.org"
     crossref_mailto: str = ""
-    academic_api_timeout_seconds: int = 15
+    pubmed_api_base_url: str = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils"
+    europe_pmc_api_base_url: str = "https://www.ebi.ac.uk/europepmc/webservices/rest"
+    doaj_api_base_url: str = "https://doaj.org/api"
+    openaire_api_base_url: str = "https://api.openaire.eu"
+    plos_api_base_url: str = "https://api.plos.org"
+    datacite_api_base_url: str = "https://api.datacite.org"
+    core_api_base_url: str = "https://api.core.ac.uk/v3"
+    core_api_key: str = ""
+    academic_api_timeout_seconds: int = 20
 
     # OCR
     ocr_enabled: bool = True
